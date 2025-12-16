@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Fire Top-Up | Instant Delivery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #0f0f13;
+            --bg-card: #1a1a20;
+            --neon-primary: #ffcc00;
+            --neon-secondary: #ff8800;
+            --neon-blue: #00f3ff;
+            --text-main: #ffffff;
+            --pay-btn-color: #00ff88;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); overflow-x: hidden; }
+
+        /* Animations */
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Hero */
+        .hero {
+            height: 55vh;
+            background: linear-gradient(135deg, rgba(0,0,0,0.85), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=2070');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border-bottom: 2px solid var(--neon-secondary);
+        }
+        .hero h1 { font-size: 3rem; text-transform: uppercase; font-weight: 700; text-shadow: 0 0 15px var(--neon-secondary); margin-bottom: 10px; }
+        .hero p { font-size: 1.1rem; color: var(--neon-primary); text-transform: uppercase; letter-spacing: 3px; }
+
+        /* Layout */
+        .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+        .section-title { text-align: center; font-size: 2rem; margin-bottom: 30px; text-transform: uppercase; position: relative; }
+        .section-title::after { content: ''; display: block; width: 60px; height: 3px; background: var(--neon-primary); margin: 10px auto 0; box-shadow: 0 0 10px var(--neon-primary); }
+
+        /* Packages */
+        .packages-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin-bottom: 50px; }
+        .package-card { background: var(--bg-card); border: 1px solid #333; border-radius: 10px; padding: 30px; text-align: center; cursor: pointer; transition: all 0.3s ease; }
+        .package-card:hover { transform: translateY(-5px); border-color: var(--neon-primary); box-shadow: 0 0 10px rgba(255, 204, 0, 0.4); }
+        .package-card.selected { border: 2px solid var(--neon-primary); background: rgba(255, 204, 0, 0.05); }
+        .package-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 5px; color: white; }
+        .package-price { font-size: 2rem; color: var(--neon-primary); font-weight: 700; margin: 15px 0; }
+        .package-desc { color: #a0a0a0; font-size: 0.9rem; }
+        .package-card i { font-size: 3rem; color: var(--neon-secondary); margin-bottom: 15px; }
+
+        /* Form Section */
+        .form-section { background: var(--bg-card); padding: 30px; border-radius: 10px; border-top: 3px solid var(--neon-secondary); max-width: 600px; margin: 0 auto 50px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        
+        /* UID Input Area */
+        .uid-container { display: flex; gap: 10px; margin-bottom: 20px; }
+        .input-group { flex-grow: 1; text-align: left; }
+        .input-group label { display: block; margin-bottom: 8px; color: var(--neon-primary); font-weight: 600; }
+        
+        /* Input Validation Styles */
+        .input-group input { 
+            width: 100%; padding: 15px; background: #111; border: 1px solid #444; color: white; border-radius: 5px; font-size: 1.1rem; outline: none; transition: 0.3s; 
+        }
+        .input-group input:focus { border-color: var(--neon-secondary); }
+        
+        /* Chrome, Safari, Edge, Opera - Remove arrows from number input */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        /* Firefox */
+        input[type=number] { -moz-appearance: textfield; }
+
+        .btn-verify {
+            background: #222; border: 1px solid var(--neon-blue); color: var(--neon-blue);
+            padding: 0 20px; border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 28px;
+        }
+        .btn-verify:hover { background: var(--neon-blue); color: black; }
+
+        /* Player Stats Box */
+        #player-stats {
+            display: none;
+            background: rgba(0, 243, 255, 0.1);
+            border: 1px solid var(--neon-blue);
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: left;
+            animation: fadeInUp 0.4s ease;
+        }
+        .stat-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.9rem; }
+        .stat-label { color: #aaa; }
+        .stat-val { color: white; font-weight: bold; }
+
+        /* Loading Spinner */
+        .spinner { display: inline-block; width: 15px; height: 15px; border: 2px solid rgba(255,255,255,0.3); border-top: 2px solid white; border-radius: 50%; animation: spin 1s linear infinite; margin-right: 5px; }
+
+        /* Payment Buttons */
+        .btn-main { width: 100%; padding: 15px; background: linear-gradient(45deg, var(--neon-secondary), var(--neon-primary)); border: none; color: #000; font-weight: 700; font-size: 1.2rem; text-transform: uppercase; border-radius: 5px; cursor: pointer; transition: 0.3s; }
+        
+        .btn-pay-app { display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; background: var(--pay-btn-color); color: #000; font-weight: 800; padding: 15px 30px; border-radius: 50px; font-size: 1.1rem; margin-top: 20px; box-shadow: 0 0 15px rgba(0, 255, 136, 0.4); animation: pulse 2s infinite; }
+        
+        #payment-section { display: none; text-align: center; background: #151515; padding: 30px; border-radius: 10px; border: 1px dashed var(--neon-primary); margin-top: 30px; animation: fadeInUp 0.5s ease; }
+        .qr-container img { width: 220px; height: 220px; display: block; margin: 0 auto; }
+
+        footer { background: #000; padding: 40px 20px; text-align: center; border-top: 1px solid #333; margin-top: 50px; }
+        .disclaimer { font-size: 0.8rem; color: #666; margin-top: 10px; }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.2rem; }
+            .packages-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <section class="hero">
+        <h1>Free Fire <span style="color:var(--neon-primary)">Top-Up</span></h1>
+        <p>Best Prices • Instant Credit</p>
+    </section>
+
+    <div class="container">
+        
+        <h2 class="section-title">1. Select Pack</h2>
+        <div class="packages-grid">
+            <div class="package-card" onclick="selectPackage(1300, '5 Monthly Membership', this)">
+                <i class="fas fa-crown"></i>
+                <div class="package-title">5 Monthly Membership</div>
+                <div class="package-price">₹1300</div>
+                <div class="package-desc">Exclusive Benefits for 5 Months</div>
+            </div>
+            <div class="package-card" onclick="selectPackage(1500, '6890 Diamonds', this)">
+                <i class="fas fa-gem"></i>
+                <div class="package-title">6890 Diamonds</div>
+                <div class="package-price">₹1500</div>
+                <div class="package-desc">Large Pack + Bonus Events</div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2 style="text-align: center; margin-bottom: 20px;">2. Player Details</h2>
+            
+            <div class="uid-container">
+                <div class="input-group">
+                    <label for="uid">Free Fire UID</label>
+                    <input type="text" id="uid" placeholder="Enter UID (8-10 digits)" maxlength="10" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');" required>
+                </div>
+                <button class="btn-verify" onclick="verifyUID()" id="btn-verify">VERIFY</button>
+            </div>
+
+            <div id="player-stats">
+                <div class="stat-row">
+                    <span class="stat-label">Region:</span>
+                    <span class="stat-val" id="p-region">IND</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Account Status:</span>
+                    <span class="stat-val" style="color:var(--pay-btn-color)">Active</span>
+                </div>
+            </div>
+
+            <div id="selection-summary" style="margin-bottom: 20px; color: var(--neon-secondary); display:none; text-align: center;">
+                Selected: <strong id="summary-pkg" style="color:white;">None</strong><br>
+                Total: <strong style="font-size: 1.2rem;">₹<span id="summary-price">0</span></strong>
+            </div>
+
+            <button class="btn-main" onclick="generatePayment()" id="btn-proceed">Proceed to Payment</button>
+
+            <div id="payment-section">
+                <h3 style="color: var(--neon-primary); margin-bottom: 5px;">Payment</h3>
+                <p style="font-size: 0.9rem; color:#aaa;">Amount: <strong style="color:white;">₹<span id="pay-amount">0</span></strong></p>
+                
+                <div class="qr-container">
+                    <img id="qr-image" src="" alt="QR Code">
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <a id="pay-now-btn" href="#" class="btn-pay-app">
+                        <i class="fas fa-wallet"></i> Pay via UPI App
+                    </a>
+                </div>
+                <p style="margin-top: 15px; font-size: 0.8rem; color: #666;">Diamonds added automatically.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <h2 style="color: white; margin-bottom: 10px;">FF STORE</h2>
+        <div class="disclaimer"><p>&copy; 2025 FF Store. Not affiliated with Garena.</p></div>
+    </footer>
+
+    <script>
+        const upiID = "ashifshaikh@ptsbi"; 
+        let selectedPrice = 0;
+        let selectedName = "";
+        let isVerified = false;
+
+        function selectPackage(price, name, element) {
+            selectedPrice = price;
+            selectedName = name;
+            document.querySelectorAll('.package-card').forEach(card => card.classList.remove('selected'));
+            element.classList.add('selected');
+            document.getElementById('selection-summary').style.display = 'block';
+            document.getElementById('summary-pkg').innerText = name;
+            document.getElementById('summary-price').innerText = price;
+            document.getElementById('payment-section').style.display = 'none';
+        }
+
+        function verifyUID() {
+            const uidInput = document.getElementById('uid');
+            const uid = uidInput.value;
+            const btn = document.getElementById('btn-verify');
+            const statsBox = document.getElementById('player-stats');
+
+            // 1. Check Restrictions (Min 8, Max 10)
+            if (uid.length < 8) {
+                alert("UID is too short! Minimum 8 digits required.");
+                return;
+            }
+            if (uid.length > 10) {
+                // This shouldn't happen due to maxlength, but safe to check
+                alert("UID is too long! Maximum 10 digits allowed.");
+                return;
+            }
+
+            // 2. Show Loading
+            btn.innerHTML = '<div class="spinner"></div> Checking...';
+            btn.disabled = true;
+
+            // 3. Simulate Verification (No Username shown)
+            setTimeout(() => {
+                
+                statsBox.style.display = 'block';
+                btn.innerHTML = 'VERIFIED <i class="fas fa-check"></i>';
+                btn.style.background = 'var(--pay-btn-color)';
+                btn.style.color = 'black';
+                isVerified = true;
+
+            }, 1000); // 1 second delay
+        }
+
+        function generatePayment() {
+            const uid = document.getElementById('uid').value;
+            
+            if (selectedPrice === 0) { alert("Please select a pack!"); return; }
+            
+            // Check UID length again before paying
+            if (uid.length < 8 || uid.length > 10) {
+                alert("Please enter a valid UID (8-10 digits).");
+                return;
+            }
+
+            if (!isVerified) { 
+                alert("Please click 'VERIFY' to check your UID first."); 
+                return; 
+            }
+
+            const payName = "FFStore";
+            const upiString = `upi://pay?pa=${upiID}&pn=${payName}&am=${selectedPrice}&cu=INR`;
+            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(upiString)}`;
+
+            document.getElementById('pay-amount').innerText = selectedPrice;
+            document.getElementById('qr-image').src = qrApiUrl;
+            document.getElementById('pay-now-btn').href = upiString;
+            
+            const pSection = document.getElementById('payment-section');
+            pSection.style.display = 'block';
+            pSection.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
+tandard Format)
+            const upiLink = `upi://pay?pa=${upiID}&pn=${encodeURIComponent(merchantName)}&am=${amount}&cu=INR`;
+            
+            // 1. Set the Mobile Button Link (Deep Link)
+            upiLinkBtn.href = upiLink;
+
+            // 2. Generate QR Code for Desktop Users
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&margin=10&data=${encodeURIComponent(upiLink)}`;
+            qrImage.src = qrUrl;
+
+            // Show Modal
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            document.querySelector('form').reset();
+        }
+
+        // Close modal if clicking outside
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        // Handle Form Submission
+        function handlePayment(e) {
+            e.preventDefault();
+            const submitBtn = document.querySelector('.btn-confirm');
+            const originalText = submitBtn.innerText;
+            
+            submitBtn.innerText = "Processing Order...";
+            submitBtn.style.opacity = "0.7";
+            submitBtn.disabled = true;
+
+            setTimeout(() => {
+                alert("Order Placed! We will verify payment on our end and email you.");
+                closeModal();
+                submitBtn.innerText = originalText;
+                submitBtn.style.opacity = "1";
+                submitBtn.disabled = false;
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
